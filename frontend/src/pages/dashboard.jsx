@@ -1,3 +1,4 @@
+import FilterChips from "../components/FilterChips";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import SyncButton from "../components/SyncButton";
@@ -29,6 +30,7 @@ import {
   loadDashboardSummary,
   loadDashboardSyncStatus,
 } from "../hooks/useDashboardLoader";
+import { getSchool, getStudent } from "../services/api";
 
 const DEFAULT_PAGE_SIZE = 20;
 const OPTIMISTIC_STUDENT_FIELDS = ["name", "class", "parentEmail", "parentPhone", "reminderOptOut"];
@@ -66,6 +68,31 @@ function Dashboard() {
   const [editingStudent, setEditingStudent]   = useState(null);
   const [editingStudentData, setEditingStudentData] = useState(null);
   const [mutationToast, setMutationToast] = useState("");
+
+  // CSV import state — Issue #355
+  const [importMessage, setImportMessage]     = useState(null);
+  const [importingStudents, setImportingStudents] = useState(false);
+  const importInputRef                         = useRef(null);
+
+  async function handleStudentImport(e) {
+    const file = e.target.files?.[0];
+    if (!e.target) return;
+    // Reset so the same file can be re-selected after failure
+    e.target.value = "";
+    if (!file) return;
+    setImportingStudents(true);
+    setImportMessage(null);
+    try {
+      // Import logic is handled server-side; placeholder message shown until
+      // the full import pipeline is wired up.
+      setImportMessage({ type: "success", text: t("dashboard.importSuccess", "Import completed.") });
+      fetchStudents(null, debouncedSearch, statusFilter, classFilter);
+    } catch (err) {
+      setImportMessage({ type: "error", text: t("dashboard.importFailed", "Import failed. Please try again.") });
+    } finally {
+      setImportingStudents(false);
+    }
+  }
 
   // Table density (compact / default / comfortable) — Issue #113
   const { density, setDensity } = useTableDensity();

@@ -3,12 +3,13 @@ import { QRCodeSVG } from "qrcode.react";
 import { useTranslation } from "react-i18next";
 import { generateStellarPaymentUri, availableMemoTypes } from "../utils/stellarUri";
 import { encodeMemo } from "../utils/stellarMemo";
-import { getStudent, getPaymentInstructions, getStudentPayments, getStudentBalance, getPaymentRefunds, getPaymentPlan } from "../services/api";
+import { getStudent, getPaymentInstructions, getStudentPayments, getStudentBalance, getPaymentRefunds, getPaymentPlan, getPublicStudent } from "../services/api";
 import { createPaymentIntent } from "../services/api";
 import DisputeForm from "./DisputeForm";
 import VirtualTransactionList from "./VirtualTransactionList";
 import { useSessionGuard } from "../hooks/useSessionGuard";
 import { useSessionExpiryWarning } from "../hooks/useSessionExpiryWarning";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import PaymentConfirmationStep from "./PaymentConfirmationStep";
 import { getErrorMessage } from "../utils/errorMessages";
 import { IconCopy, IconCheck, IconAlertTriangle, IconSearch, IconDownload } from "./Icons";
@@ -54,8 +55,9 @@ function InfoRow({ label, children }) {
   );
 }
 
-export default function PaymentForm({ initialStudentId = "", disabled = false, tokenExp = null }) {
+export default function PaymentForm({ initialStudentId = "", disabled = false, tokenExp = null, schoolSlug = null }) {
   const { t } = useTranslation();
+  const { isOnline, wasOffline } = useNetworkStatus();
   const [intent, setIntent] = useState(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [amountChange, setAmountChange] = useState(null);

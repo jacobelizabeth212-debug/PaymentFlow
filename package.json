@@ -55,7 +55,8 @@
       "^next/router$": "<rootDir>/tests/__stubs__/next-router.js",
       "^next/link$": "<rootDir>/tests/__stubs__/next-link.js",
       "^react-i18next$": "<rootDir>/tests/__stubs__/react-i18next.js",
-      "^qrcode\\.react$": "<rootDir>/tests/__stubs__/qrcode.react.js"
+      "^qrcode\\.react$": "<rootDir>/tests/__stubs__/qrcode.react.js",
+      "^react-window$": "<rootDir>/tests/__stubs__/react-window.js"
     },
     "transform": {
       "^.+\\.[jt]sx?$": "babel-jest"
@@ -64,7 +65,8 @@
       "/node_modules/(?!(@stellar/stellar-sdk|stellar-hd-wallet)/)"
     ],
     "setupFilesAfterEnv": [
-      "./tests/setup/blockRealHttp.js"
+      "./tests/setup/blockRealHttp.js",
+      "./tests/setup/expectWithMessage.js"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",
